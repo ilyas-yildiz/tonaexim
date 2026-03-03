@@ -1,0 +1,62 @@
+services:
+  app:
+    build: .
+    container_name: tonaexim_app
+    ports:
+      - "8085:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - CI_ENV=development
+    networks:
+      - tonaexim_network
+    restart: unless-stopped
+
+  db:
+    image: mariadb:10.6
+    container_name: tonaexim_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: tonaexim_enderun
+      MYSQL_USER: tonaexim_enderun
+      MYSQL_PASSWORD: '2);R0$$EpsUtq'
+    ports:
+      - "3307:3306"
+    volumes:
+      - tonaexim_dbdata:/var/lib/mysql
+      - ./tonaexim_enderun.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot" ]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    networks:
+      - tonaexim_network
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: tonaexim_pma
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "8086:80"
+    depends_on:
+      - db
+    networks:
+      - tonaexim_network
+    restart: unless-stopped
+
+volumes:
+  tonaexim_dbdata:
+
+
+networks:
+  tonaexim_network:
+    driver: bridge

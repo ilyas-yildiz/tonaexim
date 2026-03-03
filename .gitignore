@@ -1,0 +1,30 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+application/logs/*
+!application/logs/index.html
+
+# Cache
+application/cache/*
+!application/cache/index.html
+
+# Uploads (user-generated content)
+# public/storage/
+
+# Environment
+.env
+
+# Node modules
+node_modules/
+
+# Composer
+vendor/

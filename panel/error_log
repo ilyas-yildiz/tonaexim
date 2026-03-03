@@ -1,0 +1,7 @@
+[16-Mar-2021 23:10:37 Europe/Istanbul] PHP Fatal error:  Cannot use isset() on the result of an expression (you can use "null !== expression" instead) in /home/akiadorg/public_html/panel/application/views/news_v/update/content.php on line 21
+[16-Mar-2021 23:10:42 Europe/Istanbul] PHP Fatal error:  Cannot use isset() on the result of an expression (you can use "null !== expression" instead) in /home/akiadorg/public_html/panel/application/views/news_v/update/content.php on line 21
+[16-Mar-2021 23:12:00 Europe/Istanbul] PHP Fatal error:  Cannot use isset() on the result of an expression (you can use "null !== expression" instead) in /home/akiadorg/public_html/panel/application/views/news_v/update/content.php on line 22
+[02-Jun-2021 00:34:02 Europe/Istanbul] PHP Fatal error:  Cannot redeclare Lang_model::get_count() in /home/akiadorg/public_html/panel/application/models/Lang_model.php on line 101
+[02-Jun-2021 00:34:48 Europe/Istanbul] PHP Fatal error:  Cannot redeclare Lang_model::get_count() in /home/akiadorg/public_html/panel/application/models/Lang_model.php on line 101
+[02-Jun-2021 00:34:49 Europe/Istanbul] PHP Fatal error:  Cannot redeclare Lang_model::get_count() in /home/akiadorg/public_html/panel/application/models/Lang_model.php on line 101
+[02-Jun-2021 00:34:50 Europe/Istanbul] PHP Fatal error:  Cannot redeclare Lang_model::get_count() in /home/akiadorg/public_html/panel/application/models/Lang_model.php on line 101
