@@ -60,7 +60,10 @@ function convertToSEO($text)
 {
     $turkce = array("ç", "Ç", "ğ", "Ğ", "ü", "Ü", "ö", "Ö", "ı", "İ", "ş", "Ş", ".", ",", "!", "'", "\"", "/", " ", "?", "*", "_", "|", "=", "(", ")", "[", "]", "{", "}", ":", "%", "&");
     $convert = array("c", "c", "g", "g", "u", "u", "o", "o", "i", "i", "s", "s", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-");
-    return strtolower(str_replace($turkce, $convert, $text));
+    $text = strtolower(str_replace($turkce, $convert, $text));
+    $text = preg_replace('/[^a-z0-9\-]/', '-', $text);
+    $text = preg_replace('/-+/', '-', $text);
+    return trim($text, '-');
 }
 function get_random(){//alfanumerik 4 haneli rastgele değer üretir.
     $ci =& get_instance();

@@ -91,7 +91,7 @@ class News_control extends MY_Controller
                 "isActive" => 1,
                 "gallery_id" => $gallery_id
             ),
-            "id DESC",
+            "rank ASC",
             "images"
         );
 

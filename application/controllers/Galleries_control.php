@@ -20,7 +20,7 @@ class Galleries_control extends MY_Controller
             array(
                 "isActive" => 1,
                 "lang" => $this->session->userdata("flang")),
-            "id DESC"
+            "rank ASC"
         );
 
         $vd->gallery_images = $this->Common_model->get_limit_result(

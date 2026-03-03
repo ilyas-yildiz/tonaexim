@@ -87,7 +87,7 @@ class Urunler_control extends MY_Controller
                 "isActive" => 1,
                 "gallery_id" => $rowID
             ),
-            "id DESC",
+            "rank ASC",
             "images"
         );
 

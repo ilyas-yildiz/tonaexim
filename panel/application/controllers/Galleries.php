@@ -70,11 +70,12 @@ class Galleries extends MY_Controller
             $folder_name  = convertToSEO($this->input->post('title'));
             $path         = "uploads/$this->viewFolder/images/$folder_name";
 
-                if(!mkdir($path, 0755)){
-
+            if(!is_dir($path)){
+                if(!@mkdir($path, 0777, true)){
+                    $err = error_get_last();
                     $alert = array(
                         "title" => "İşlem Başarısız",
-                        "text" => "Galeri Üretilirken problem oluştu. (Yetki Hatası)",
+                        "text" => "Galeri Üretilirken problem oluştu. Hata: " . ($err['message'] ?? 'Yetki Hatası'),
                         "type"  => "error"
                     );
 
@@ -84,6 +85,7 @@ class Galleries extends MY_Controller
                     redirect(base_url("galleries"));
                     die();
                 }
+            }
 
 
             $insert = $this->gallery_model->add(
@@ -680,7 +682,8 @@ class Galleries extends MY_Controller
                     "rank"          => 0,
                     "isActive"      => 1,
                     "createdAt"     => date("Y-m-d H:i:s"),
-                    "gallery_id"    => $gallery_id
+                    "gallery_id"    => $gallery_id,
+                    "lang"          => $this->session->userdata("lang")
                 )
             );
 
@@ -692,61 +695,76 @@ class Galleries extends MY_Controller
 
     public function file_upload($gallery_id, $gallery_type, $folderName){
 
-        $file_name = convertToSEO(pathinfo($_FILES["file"]["name"], PATHINFO_FILENAME)) . "." . pathinfo($_FILES["file"]["name"], PATHINFO_EXTENSION);
+        try {
 
-        if($gallery_type == "image"){
+            $file_name = convertToSEO(pathinfo($_FILES["file"]["name"], PATHINFO_FILENAME)) . "." . pathinfo($_FILES["file"]["name"], PATHINFO_EXTENSION);
 
-            // simple Image...
-            $image_950x634 = upload_picture($_FILES["file"]["tmp_name"], "uploads/$this->viewFolder/images/$folderName/",950,634, $file_name);
-            $image_475x367 = upload_picture($_FILES["file"]["tmp_name"], "uploads/$this->viewFolder/images/$folderName/",475,367, $file_name);
-            $image_128x128 = upload_picture($_FILES["file"]["tmp_name"], "uploads/$this->viewFolder/images/$folderName/",128,128, $file_name);
-            $image_original = upload_picture($_FILES["file"]["tmp_name"], "uploads/$this->viewFolder/images/$folderName/","","", $file_name);
-
-            if($image_950x634 && $image_475x367 && $image_128x128 && $image_original){
-
-                $this->image_model->add(
-                    array(
-                        "url"           => $file_name,
-                        "rank"          => 0,
-                        "isActive"      => 1,
-                        "createdAt"     => date("Y-m-d H:i:s"),
-                        "gallery_id"    => $gallery_id
-                    )
-                );
-
-
-            } else {
-                echo "islem basarisiz";
+            $lang = $this->session->userdata("lang");
+            if(empty($lang)){
+                $gallery = $this->gallery_model->get(array("id" => $gallery_id));
+                $lang = $gallery->lang ?? "tr";
             }
 
-        } else {
+            if($gallery_type == "image"){
 
-            $config["allowed_types"] = "*";
-            $config["upload_path"]   = "uploads/$this->viewFolder/files/$folderName/";
-            $config["file_name"]     = $file_name;
+                // simple Image...
+                $image_950x634 = upload_picture($_FILES["file"]["tmp_name"], "uploads/$this->viewFolder/images/$folderName/",950,634, $file_name);
+                $image_475x367 = upload_picture($_FILES["file"]["tmp_name"], "uploads/$this->viewFolder/images/$folderName/",475,367, $file_name);
+                $image_128x128 = upload_picture($_FILES["file"]["tmp_name"], "uploads/$this->viewFolder/images/$folderName/",128,128, $file_name);
+                $image_original = upload_picture($_FILES["file"]["tmp_name"], "uploads/$this->viewFolder/images/$folderName/","","", $file_name);
 
-            $this->load->library("upload", $config);
+                if($image_950x634 && $image_475x367 && $image_128x128 && $image_original){
 
-            $upload = $this->upload->do_upload("file");
+                    $this->image_model->add(
+                        array(
+                            "url"           => $file_name,
+                            "rank"          => 0,
+                            "isActive"      => 1,
+                            "createdAt"     => date("Y-m-d H:i:s"),
+                            "gallery_id"    => $gallery_id,
+                            "lang"          => $lang
+                        )
+                    );
 
-            if($upload){
 
-                $uploaded_file = $this->upload->data("file_name");
-
-                $this->file_model->add(
-                    array(
-                        "url"           => "$uploaded_file",
-                        "rank"          => 0,
-                        "isActive"      => 1,
-                        "createdAt"     => date("Y-m-d H:i:s"),
-                        "gallery_id"    => $gallery_id
-                    )
-                );
+                } else {
+                    $this->output->set_status_header(500);
+                    echo "islem basarisiz";
+                }
 
             } else {
-                echo $this->upload->display_errors();
-            }
+                $config["allowed_types"] = "*";
+                $config["upload_path"]   = "uploads/$this->viewFolder/files/$folderName/";
+                $config["file_name"]     = $file_name;
 
+                $this->load->library("upload", $config);
+
+                $upload = $this->upload->do_upload("file");
+
+                if($upload){
+
+                    $uploaded_file = $this->upload->data("file_name");
+
+                    $this->file_model->add(
+                        array(
+                            "url"           => "$uploaded_file",
+                            "rank"          => 0,
+                            "isActive"      => 1,
+                            "createdAt"     => date("Y-m-d H:i:s"),
+                            "gallery_id"    => $gallery_id,
+                            "lang"          => $lang
+                        )
+                    );
+
+                } else {
+                    $this->output->set_status_header(500);
+                    echo $this->upload->display_errors();
+                }
+
+            }
+        } catch (\Throwable $e) {
+             $this->output->set_status_header(500);
+            echo "Error: " . $e->getMessage() . " in " . $e->getFile() . ":" . $e->getLine();
         }
 
     }
@@ -778,7 +796,7 @@ class Galleries extends MY_Controller
 
     public function fileDelete($id, $parent_id, $gallery_type){
 
-        $folder_name = GetOneCell("galleries", array('id' => $parent_id), "url");
+        $folder_name = GetOneCell("galleries", array('id' => $parent_id), "folder_name");
 
         $modelName = ($gallery_type == "image") ? "image_model" : "file_model";
 
@@ -788,10 +806,17 @@ class Galleries extends MY_Controller
             )
         );
 
-        $fileUrl = FCPATH."uploads/galleries_v/images/$folder_name/252x156/$fileName->url";
-        $fileUrl2 = FCPATH."uploads/galleries_v/images/$folder_name/350x216/$fileName->url";
-        $fileUrl3 = FCPATH."uploads/galleries_v/images/$folder_name/851x606/$fileName->url";
-        $fileUrl4 = FCPATH."uploads/galleries_v/images/$folder_name/original_images/$fileName->url";
+        if($gallery_type == "image") {
+            $fileUrl  = FCPATH . "uploads/galleries_v/images/$folder_name/950x634/$fileName->url";
+            $fileUrl2 = FCPATH . "uploads/galleries_v/images/$folder_name/475x367/$fileName->url";
+            $fileUrl3 = FCPATH . "uploads/galleries_v/images/$folder_name/128x128/$fileName->url";
+            $fileUrl4 = FCPATH . "uploads/galleries_v/images/$folder_name/resize_images/$fileName->url";
+        } else {
+            $fileUrl  = FCPATH . "uploads/galleries_v/files/$folder_name/$fileName->url";
+            $fileUrl2 = null;
+            $fileUrl3 = null;
+            $fileUrl4 = null;
+        }
 
         $delete = $this->$modelName->delete(
             array(
@@ -799,17 +824,15 @@ class Galleries extends MY_Controller
             )
         );
 
-
         if($delete){
-            unlink($fileUrl);
-            unlink($fileUrl2);
-            unlink($fileUrl3);
-            unlink($fileUrl4);
+            if($fileUrl  && file_exists($fileUrl))  @unlink($fileUrl);
+            if($fileUrl2 && file_exists($fileUrl2)) @unlink($fileUrl2);
+            if($fileUrl3 && file_exists($fileUrl3)) @unlink($fileUrl3);
+            if($fileUrl4 && file_exists($fileUrl4)) @unlink($fileUrl4);
             redirect(base_url("galleries/upload_form/$parent_id"));
         } else {
             redirect(base_url("galleries/upload_form/$parent_id"));
         }
-
     }
 
     public function fileIsActiveSetter($id, $gallery_type){
